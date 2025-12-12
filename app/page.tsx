@@ -288,31 +288,29 @@ export default function Home() {
                         
                         if (projects.length === 0) return <div className="text-neutral-500">No suggestions generated.</div>;
 
-                        return projects.map((project: string, i: number) => {
-                           // 1. NUCLEAR CLEANUP LOGIC
+                        return projects.map((project: any, i: number) => {
+                           // 1. SAFETY CHECK (The Fix)
+                           // If 'project' is null, undefined, or not a string, skip it safely.
+                           if (!project || typeof project !== "string") {
+                               return null;
+                           }
+
+                           // 2. NUCLEAR CLEANUP LOGIC
                            let cleanProject = project
-                             // Remove "Project Idea" or "Project 1" even if wrapped in ** or ##
-                             .replace(/^[\s\W\d]*Project (Idea|\d+)[:\s-]*/i, "") 
-                             // Remove all newlines to fix "broken" titles
+                             .replace(/^[\s\W\d]*(Project (Idea|\d+)|Title)[:\s-]*/i, "") 
                              .replace(/\n/g, " ") 
-                             // Collapse multiple spaces
                              .replace(/\s+/g, " ") 
                              .trim();
 
-                           // 2. PARSING LOGIC
-                           // Split by the first colon found
+                           // 3. PARSING LOGIC
                            const splitIndex = cleanProject.indexOf(":");
-                           let title = "Recommended Project"; // Changed default just in case
+                           let title = "Recommended Project"; 
                            let desc = cleanProject;
 
                            if (splitIndex !== -1) {
-                               // Take everything BEFORE the colon as the title
                                title = cleanProject.substring(0, splitIndex).replace(/\*\*/g, "").trim();
-                               // Take everything AFTER the colon as the description
                                desc = cleanProject.substring(splitIndex + 1).trim();
                            } else {
-                               // If no colon, try to assume the first few words are the title? 
-                               // Or just clean up the whole string.
                                desc = cleanProject.replace(/\*\*/g, "");
                            }
 
@@ -328,9 +326,7 @@ export default function Home() {
                                   {i + 1}
                                 </div>
                                 <div>
-                                  {/* Title is now clean */}
                                   <h4 className="text-purple-300 font-bold text-lg mb-1">{title}</h4>
-                                  
                                   <p className="text-neutral-300 leading-relaxed text-md font-light">
                                     <TypewriterText text={desc} delay={0.5 + (i * 0.5)} />
                                   </p>
